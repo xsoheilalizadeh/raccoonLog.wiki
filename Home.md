@@ -49,5 +49,55 @@ services.AddRaccoonLog(builder =>
 });
 ```
 
+### Sensitive Data Protection
+You have two option to protect your data `Encrypt` or `Truncate`:
+##### Encrypt
+The data will encrypt by SHA256 algorithm.
+##### Truncate
+Based on your data length it truncate half of that. 
 
+#### Request
+In request you're able to protect the `Cookies`, `Forms` and `Parameters`, `Headers`:
+
+_By default **Password** and **ConfirmPassword** has protected._
+```c#
+services.AddRaccoonLog(builder =>
+{
+    builder.AddHttpLogging(options =>
+    {
+        options.SensitiveData.Request.Forms.Add("Code",ProtectType.Encrypt);
+            
+        options.SensitiveData.Request.Cookies.Add("boo.cookie",ProtectType.Truncate);
+        
+        options.SensitiveData.Request.Parameters.Add("x_param",ProtectType.Encrypt);
+        
+        options.SensitiveData.Request.Headers.Add("x-boo-header",ProtectType.Encrypt);
+    });
+});
+```
+
+#### Response
+In response you're able to protect `Headers`:
+```c#
+services.AddRaccoonLog(builder =>
+{
+    builder.AddHttpLogging(options =>
+    {
+        options.SensitiveData.Response.Headers.Add("x-boo-header",ProtectType.Encrypt);
+    });
+});
+```
+#### Claims
+Since the raccoonLog logs claims I considered claims protection too:
+```c#
+services.AddRaccoonLog(builder =>
+{
+    builder.AddHttpLogging(options =>
+    {
+        options.SensitiveData.Claims.Add(JwtRegisteredClaimNames.Email,ProtectType.Encrypt);
+    });
+});
+```
+#### Limitation
+Currently raccoonLog doesn't support HTTP request/response body data protection.
 
