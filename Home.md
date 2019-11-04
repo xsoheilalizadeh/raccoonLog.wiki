@@ -29,8 +29,25 @@ services.AddRaccoonLog(builder =>
     });
 });
 ```
+### Ignoring Content Types / Headers
+In raccoonLog you're able to ignore every content type or headers in request/response.
 
-
+_In response html content type ignored by default._
+```c#
+services.AddRaccoonLog(builder =>
+{
+    builder.AddHttpLogging(options =>
+    {
+       options.Request.IgnoreHeaders.Add("x-foo");
+       // or
+       options.Response.IgnoreHeaders.Add("x-foo");
+       
+       options.Request.IgnoreContentTypes.Add("application/xml");
+       // or
+       options.Response.IgnoreContentTypes.Add("application/xml");
+    });
+});
+```
 
 
 
