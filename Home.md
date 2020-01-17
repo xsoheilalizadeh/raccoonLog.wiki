@@ -54,7 +54,7 @@ You have two option to protect your data `Encrypt` or `Truncate`:
 ##### Encrypt
 The data will encrypt by SHA256 algorithm.
 ##### Truncate
-Based on your data length it truncate half of that. 
+Based on your data length it truncates half of that. 
 
 #### Request
 In request you're able to protect the `Cookies`, `Forms` and `Parameters`, `Headers`:
@@ -101,3 +101,51 @@ services.AddRaccoonLog(builder =>
 #### Limitation
 Currently raccoonLog doesn't support HTTP request/response body data protection.
 
+### Data Store
+If you need to store your logging data you can use `FileStore` or your custom implementation of `IHttpLoggingStore`.
+
+#### File Store
+By default all of the logging data stores in `logs/http` but you can change it by setting the `SavePath`.
+```c#
+public void ConfigureServices(IServiceCollection services)
+{
+    services.AddRaccoonLog(builder =>
+    {
+        builder.AddHttpLogging()
+               .AddFileStore(options =>
+               {
+                   options.SavePath = "httplogging"; // by default the save path is logs/http 
+               });
+    });
+}
+```
+
+#### Custom Store
+If you need to have your custom data store you can use the `IHttpLoggingStore` interface and register through the `AddStore` method. Also, you're able to set the lifetime for the custom data store and please set it based on your requirement.
+
+```
+public class CustomLoggingStore : IHttpLoggingStore
+{
+    public ValueTask StoreAsync(HttpRequestLog requestLog, CancellationToken cancellationToken = default)
+    {
+        // write codes to store the request
+    }
+
+    public ValueTask StoreAsync(HttpResponseLog responseLog, CancellationToken cancellationToken = default)
+    {
+        // write codes to store the response
+    }
+}
+```
+
+
+```c#
+public void ConfigureServices(IServiceCollection services)
+{
+    services.AddRaccoonLog(builder =>
+    {
+        builder.AddHttpLogging()
+               .AddStore<CustomLoggingStore>(ServiceLifetime.Scoped);
+    });
+}
+```
