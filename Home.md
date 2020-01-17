@@ -123,7 +123,7 @@ public void ConfigureServices(IServiceCollection services)
 #### Custom Store
 If you need to have your custom data store you can use the `IHttpLoggingStore` interface and register through the `AddStore` method. Also, you're able to set the lifetime for the custom data store and please set it based on your requirement.
 
-```
+```c#
 public class CustomLoggingStore : IHttpLoggingStore
 {
     public ValueTask StoreAsync(HttpRequestLog requestLog, CancellationToken cancellationToken = default)
